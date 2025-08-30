@@ -1,0 +1,30 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  ipfs:
+    image: ipfs/kubo:v0.21.1
+    ports:
+      - "5001:5001"  # API
+      - "8080:8080"  # Gateway
+    volumes:
+      - ipfs_/data/ipfs
+
+  tor:
+    image: siricee/tor-hidden-service
+    environment:
+      - HS_PORT_5000=server:5000
+    depends_on:
+      - server
+
+  server:
+    build: .
+    ports:
+      - "5000:5000"
+    depends_on:
+      - ipfs
+    environment:
+      - FLASK_ENV=production
+
+volumes:
+  ipfs_
